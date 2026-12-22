@@ -4,9 +4,9 @@ Jeden etap na sesję. Polecenie w Claude Code: `/etap 1`. Po zakończeniu zaznac
 
 ## Etap 1: obróbka zdjęć
 
-- [ ] `app/config.py`, `app/imaging.py` i testy
-- [ ] Test, że JPEG 6000x4000 w pudełku 800x1280 jest dekodowany w mniejszej skali
-- [ ] Testy: proporcje, brak powiększania, jeden wymiar, EXIF Orientation 1-8, przezroczysty PNG, brak EXIF w wyniku
+- [x] `app/config.py`, `app/imaging.py` i testy
+- [x] Test, że JPEG 6000x4000 w pudełku 800x1280 jest dekodowany w mniejszej skali
+- [x] Testy: proporcje, brak powiększania, jeden wymiar, EXIF Orientation 1-8, przezroczysty PNG, brak EXIF w wyniku
 
 Odbiór: zdjęcie 6000x4000 z EXIF Orientation 6 w pudełku 1280x800 daje 533x800.
 
