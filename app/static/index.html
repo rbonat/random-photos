@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Losowe zdjęcia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<noscript><meta http-equiv="refresh" content="{{interval}}"></noscript>
+<style>
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+/* Wyśrodkowanie bez flexbox, którego nie zna przeglądarka Androida 3.2. */
+#stage img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: 0;
+}
+</style>
+</head>
+<body>
+<div id="stage" data-photo="{{photo_url}}" data-interval="{{interval}}" data-window-size="{{window_size}}">
+<noscript><a href="{{page_url}}"><img src="{{photo_url}}" alt=""></a></noscript>
+</div>
+<script>
+// Tylko ES5: strona musi działać w przeglądarce Androida 3.2.
+(function () {
+  var LOCK_MS = 30000;
+  var MIN_SIDE = 16;
+  var MAX_SIDE = 4096;
+
+  var stage = document.getElementById('stage');
+  var photoUrl = stage.getAttribute('data-photo');
+  var intervalMs = parseInt(stage.getAttribute('data-interval'), 10) * 1000;
+  var useWindowSize = stage.getAttribute('data-window-size') === 'true';
+
+  var shown = null;
+  var pending = null;
+  var locked = false;
+  var lockTimer = null;
+  var nextTimer = null;
+
+  function side(pixels) {
+    return Math.max(MIN_SIDE, Math.min(MAX_SIDE, Math.round(pixels)));
+  }
+
+  function nextUrl() {
+    var url = photoUrl;
+    if (useWindowSize) {
+      url += '&w=' + side(window.innerWidth) + '&h=' + side(window.innerHeight);
+    }
+    // Bez zmiany adresu przeglądarka użyłaby ponownie obrazu, który ma w pamięci strony.
+    return url + '&_=' + new Date().getTime();
+  }
+
+  function finish() {
+    locked = false;
+    clearTimeout(lockTimer);
+    clearTimeout(nextTimer);
+    nextTimer = setTimeout(load, intervalMs);
+  }
+
+  function load() {
+    if (locked) {
+      return;
+    }
+    var image = new Image();
+    locked = true;
+    pending = image;
+    clearTimeout(nextTimer);
+    // Po tym czasie wolno ładować następne, ale spóźnione zdjęcie nadal może się pokazać.
+    lockTimer = setTimeout(finish, LOCK_MS);
+
+    image.onload = function () {
+      if (image !== pending) {
+        return;
+      }
+      pending = null;
+      if (shown) {
+        stage.replaceChild(image, shown);
+      } else {
+        stage.appendChild(image);
+      }
+      shown = image;
+      finish();
+    };
+    image.onerror = function () {
+      if (image === pending) {
+        pending = null;
+        finish();
+      }
+    };
+    image.alt = '';
+    // Nowsze przeglądarki mogłyby wstawić zdjęcie przed zdekodowaniem i mignąć czernią.
+    image.decoding = 'sync';
+    image.src = nextUrl();
+  }
+
+  stage.onclick = load;
+  load();
+}());
+</script>
+</body>
+</html>

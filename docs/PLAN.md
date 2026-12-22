@@ -19,8 +19,8 @@ Odbiór: ponowny skan bez zmian nie otwiera żadnego pliku (test liczy wywołani
 
 ## Etap 3: HTTP i strona
 
-- [ ] `app/main.py`, `app/static/index.html` i testy przez `TestClient`
-- [ ] Testy: wszystkie kody z tabeli błędów, `no-store`, pierwszeństwo URL przed zmienną środowiskową
+- [x] `app/main.py`, `app/static/index.html` i testy przez `TestClient`
+- [x] Testy: wszystkie kody z tabeli błędów, `no-store`, pierwszeństwo URL przed zmienną środowiskową
 
 Odbiór: w przeglądarce zdjęcie zmienia się po czasie i po kliknięciu, a po zatrzymaniu serwera ostatnie zostaje na ekranie.
 
