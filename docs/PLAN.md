@@ -12,8 +12,8 @@ Odbiór: zdjęcie 6000x4000 z EXIF Orientation 6 w pudełku 1280x800 daje 533x80
 
 ## Etap 2: indeks i losowanie
 
-- [ ] `app/library.py` i testy
-- [ ] Testy: podkatalogi, pomijane pliki, filtr orientacji ze zdjęciem obróconym przez EXIF, kwadrat, brak powtórek, plik usunięty po skanie, uszkodzony plik, katalog zniknął przy ponownym skanie
+- [x] `app/library.py` i testy
+- [x] Testy: podkatalogi, pomijane pliki, filtr orientacji ze zdjęciem obróconym przez EXIF, kwadrat, brak powtórek, plik usunięty po skanie, uszkodzony plik, katalog zniknął przy ponownym skanie
 
 Odbiór: ponowny skan bez zmian nie otwiera żadnego pliku (test liczy wywołania).
 
