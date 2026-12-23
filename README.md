@@ -1,0 +1,56 @@
+# Losowe zdjęcia
+
+Lekki serwis HTTP, który pokazuje losowe zdjęcia z katalogu i jego podkatalogów: jako pojedynczy JPEG albo jako stronę, która sama zmienia zdjęcia.
+
+Nie ma logowania. Używaj go w sieci domowej lub przez VPN, nie wystawiaj do internetu.
+
+## Uruchomienie
+
+Potrzebny jest [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+PHOTOS_DIR=/sciezka/do/zdjec uv run uvicorn app.main:app --port 8000
+```
+
+Strona działa pod adresem <http://localhost:8000/>. Aby otworzyć ją z innego urządzenia w sieci, dodaj `--host 0.0.0.0`.
+
+## Adresy
+
+| Adres | Co zwraca |
+|---|---|
+| `/` | Strona ze zdjęciem na cały ekran. Zmienia je co `interval` sekund oraz po kliknięciu lub dotknięciu |
+| `/random.jpg` | Jedno losowe zdjęcie jako JPEG |
+| `/health` | Stan serwisu w JSON: liczba zdjęć i informacja, czy trwa skanowanie |
+
+## Parametry
+
+Wszystkie są opcjonalne. Działają dla `/` i `/random.jpg`, a `interval` tylko dla `/`.
+
+| Parametr | Wartości | Domyślnie | Znaczenie |
+|---|---|---|---|
+| `w` | 16-4096 | brak | Maksymalna szerokość w px |
+| `h` | 16-4096 | brak | Maksymalna wysokość w px |
+| `orientation` | `any`, `landscape`, `portrait` | `any` | Wszystkie zdjęcia, tylko poziome albo tylko pionowe |
+| `q` | 1-95 | 85 | Jakość JPEG |
+| `interval` | 3-86400 | 30 | Co ile sekund strona zmienia zdjęcie |
+
+Zdjęcie jest zmniejszane z zachowaniem proporcji, bez przycinania i powiększania. Bez `w` i `h` strona dopasowuje je do okna przeglądarki, a `/random.jpg` zwraca pierwotny rozmiar.
+
+Wartości domyślne można zmienić zmiennymi środowiskowymi, opisanymi w [specyfikacji](docs/SPEC.md#zmienne-środowiskowe).
+
+## Przykłady
+
+```
+http://localhost:8000/?interval=60&orientation=landscape
+http://localhost:8000/random.jpg?w=1280&h=800
+http://localhost:8000/random.jpg?h=600&orientation=portrait&q=70
+```
+
+## Kody błędów
+
+| Kod | Przyczyna |
+|---|---|
+| 404 | Brak zdjęć pasujących do `orientation` |
+| 422 | Wartość parametru spoza zakresu |
+| 503 | Trwa pierwsze skanowanie albo nie udało się odczytać zdjęcia. Spróbuj ponownie za chwilę |
