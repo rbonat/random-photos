@@ -81,6 +81,16 @@ def test_size_from_url(tmp_path: Path, query: str, expected: tuple[int, int]) ->
         assert size_of(client.get(f"/random.jpg?{query}")) == expected
 
 
+def test_crop_from_url_and_environment(tmp_path: Path) -> None:
+    add_photo(tmp_path / "a.jpg")
+    with running(tmp_path, DEFAULT_WIDTH="320", DEFAULT_HEIGHT="200") as client:
+        assert size_of(client.get("/random.jpg")) == (300, 200)
+        assert size_of(client.get("/random.jpg?crop=10")) == (320, 200)
+    with running(tmp_path, DEFAULT_CROP="10") as client:
+        assert size_of(client.get("/random.jpg?w=320&h=200")) == (320, 200)
+        assert size_of(client.get("/random.jpg?w=320&h=200&crop=0")) == (300, 200)
+
+
 def test_orientation_from_url(tmp_path: Path) -> None:
     add_photo(tmp_path / "a.jpg", LANDSCAPE)
     add_photo(tmp_path / "b.jpg", PORTRAIT)
@@ -123,16 +133,18 @@ def test_page_url_wins_over_environment(tmp_path: Path) -> None:
         "DEFAULT_HEIGHT": "200",
         "DEFAULT_ORIENTATION": "landscape",
         "DEFAULT_QUALITY": "10",
+        "DEFAULT_CROP": "5",
         "DEFAULT_INTERVAL": "60",
     }
     with running(tmp_path, **env) as client:
         default = client.get("/").text
-        custom = client.get("/?w=500&orientation=portrait&q=70&interval=5").text
+        custom = client.get("/?w=500&orientation=portrait&q=70&crop=20&interval=5").text
     assert photo_query(default) == {
         "w": ["300"],
         "h": ["200"],
         "orientation": ["landscape"],
         "q": ["10"],
+        "crop": ["5"],
     }
     assert attribute(default, "data-interval") == "60"
     assert photo_query(custom) == {
@@ -140,6 +152,7 @@ def test_page_url_wins_over_environment(tmp_path: Path) -> None:
         "h": ["200"],
         "orientation": ["portrait"],
         "q": ["70"],
+        "crop": ["20"],
     }
     assert attribute(custom, "data-interval") == "5"
 
@@ -150,7 +163,19 @@ def test_page_url_wins_over_environment(tmp_path: Path) -> None:
 @pytest.mark.parametrize("path", ["/", "/random.jpg"])
 @pytest.mark.parametrize(
     "query",
-    ["w=15", "w=4097", "w=0", "h=15", "h=4097", "w=abc", "q=0", "q=96", "orientation=square"],
+    [
+        "w=15",
+        "w=4097",
+        "w=0",
+        "h=15",
+        "h=4097",
+        "w=abc",
+        "q=0",
+        "q=96",
+        "orientation=square",
+        "crop=-1",
+        "crop=51",
+    ],
 )
 def test_invalid_parameter(tmp_path: Path, path: str, query: str) -> None:
     add_photo(tmp_path / "a.jpg")
@@ -346,7 +371,7 @@ def test_page_without_size_uses_window(tmp_path: Path) -> None:
         html = client.get("/").text
         with_width = client.get("/?w=500").text
     assert attribute(html, "data-window-size") == "true"
-    assert photo_query(html) == {"orientation": ["any"], "q": ["85"]}
+    assert photo_query(html) == {"orientation": ["any"], "q": ["85"], "crop": ["0"]}
     assert attribute(html, "data-interval") == "30"
     # Jeden podany wymiar wystarcza, drugi pozostaje nieograniczony.
     assert attribute(with_width, "data-window-size") == "false"

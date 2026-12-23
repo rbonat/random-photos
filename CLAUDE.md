@@ -30,10 +30,10 @@ docker compose up -d --build                    # od etapu 4
 **Zdjęcia**
 - Katalog ze zdjęciami jest tylko do odczytu. Kod nigdy w nim nie zapisuje, nie zmienia nazw i nie usuwa.
 - Orientację (landscape/portrait) licz po uwzględnieniu EXIF Orientation. Dla wartości 5-8 zamień szerokość z wysokością. Zdjęcia z telefonu często mają w pliku wymiary poziome, a są pionowe.
-- Kolejność skalowania: odczytaj EXIF, dla wartości 5-8 zamień `w` z `h`, oblicz dokładny rozmiar docelowy z proporcji zdjęcia, wywołaj `draft(None, 2 x rozmiar)`, potem `resize(rozmiar, LANCZOS, box=...)` z prostokątem zwróconym przez `draft()`, na końcu obrót według EXIF.
+- Kolejność skalowania: odczytaj EXIF, dla wartości 5-8 zamień `w` z `h`, oblicz zachowaną część zdjęcia (`crop`) i z jej proporcji dokładny rozmiar docelowy, wywołaj `draft(None, 2 x rozmiar całego zdjęcia w tej skali)`, potem `resize(rozmiar, LANCZOS, box=...)` z prostokątem zwróconym przez `draft()`, zawężonym do zachowanej części, na końcu obrót według EXIF.
 - Nie używaj `thumbnail((w, h))`. Przy innych proporcjach prostokąta i zdjęcia dekoduje cały JPEG. Dla zdjęcia 24 Mpx zmierzono szczyt pamięci 127 MB zamiast 50 MB.
 - Nie wywołuj `load()`, `convert()` ani obrotu przed `draft()`, bo wymuszają pełne dekodowanie.
-- Nie przycinaj, nie zniekształcaj i nie powiększaj.
+- Nie zniekształcaj i nie powiększaj. Przycinaj tylko w granicach parametru `crop` (domyślnie 0), przez `box` w `resize()`, nie przez `crop()`.
 - Wynik to zawsze JPEG baseline, bez EXIF (EXIF bywa z GPS), z zachowanym profilem ICC.
 
 **Serwer**

@@ -1,6 +1,7 @@
 """Odczyt wymiarów i skalowanie zdjęć. Czyste funkcje, bez wiedzy o HTTP."""
 
 import io
+import math
 import struct
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -33,7 +34,24 @@ def read_dimensions(path: Path) -> tuple[int, int]:
         return _swap_if_rotated(image.size, _orientation(image))
 
 
-def fit_size(size: tuple[int, int], width: int | None, height: int | None) -> tuple[int, int]:
+def crop_size(
+    size: tuple[int, int], width: int | None, height: int | None, max_crop: int
+) -> tuple[float, float]:
+    """Część zdjęcia, która lepiej wypełni prostokąt. Ubywa najwyżej max_crop % jednego boku."""
+    if not (width and height and max_crop):
+        return size
+    # Skala, przy której zdjęcie zakrywa cały prostokąt. Limit 1, bo nie powiększamy,
+    # więc przycinanie małego zdjęcia do proporcji prostokąta tylko zabrałoby treść.
+    scale = min(1.0, max(width / size[0], height / size[1]))
+
+    def side(length: int, limit: int) -> float:
+        smallest = math.ceil(length * (100 - max_crop) / 100)
+        return min(length, max(smallest, limit / scale))
+
+    return side(size[0], width), side(size[1], height)
+
+
+def fit_size(size: tuple[float, float], width: int | None, height: int | None) -> tuple[int, int]:
     """Największy rozmiar o tych samych proporcjach w prostokącie, bez powiększania."""
     scale = min(
         1.0,
@@ -43,17 +61,28 @@ def fit_size(size: tuple[int, int], width: int | None, height: int | None) -> tu
     return max(1, round(size[0] * scale)), max(1, round(size[1] * scale))
 
 
-def render_jpeg(path: Path, width: int | None, height: int | None, quality: int) -> bytes:
+def render_jpeg(
+    path: Path, width: int | None, height: int | None, quality: int, max_crop: int = 0
+) -> bytes:
     """Zdjęcie jako JPEG baseline, obrócone według EXIF i mieszczące się w prostokącie."""
     with _open(path) as source:
         orientation = _orientation(source)
         icc_profile = source.info.get("icc_profile")
         # Obrót jest na końcu, więc rozmiar docelowy liczymy w układzie pliku.
-        target = fit_size(source.size, *_swap_if_rotated((width, height), orientation))
+        limits = _swap_if_rotated((width, height), orientation)
+        full = source.size
+        kept = crop_size(full, *limits, max_crop)
+        target = fit_size(kept, *limits)
 
         # draft() musi być przed pierwszym dekodowaniem, inaczej nie zmniejszy zużycia pamięci.
-        draft = source.draft(None, (2 * target[0], 2 * target[1]))
-        box = draft[1] if draft else None
+        # Rozmiar dotyczy całego zdjęcia, więc przy przycinaniu jest większy od docelowego.
+        draft_size = (
+            round(2 * target[0] * full[0] / kept[0]),
+            round(2 * target[1] * full[1] / kept[1]),
+        )
+        draft = source.draft(None, draft_size)
+        decoded = draft[1][2:] if draft else full
+        box = _centered_box(full, kept, decoded)
 
         image = _flatten(source)
         if image.size != target:
@@ -73,6 +102,22 @@ def render_jpeg(path: Path, width: int | None, height: int | None, quality: int)
             icc_profile=_matching_profile(icc_profile, image.mode),
         )
         return output.getvalue()
+
+
+def _centered_box(
+    full: tuple[int, int], kept: tuple[float, float], decoded: tuple[float, float]
+) -> tuple[float, float, float, float]:
+    """Środkowa część zdjęcia we współrzędnych obrazu zmniejszonego przez draft()."""
+    # Całkowite przesunięcie, żeby wycinek bez skalowania nie był rozmyty o pół piksela.
+    left, top = (full[0] - kept[0]) // 2, (full[1] - kept[1]) // 2
+    scale_x, scale_y = decoded[0] / full[0], decoded[1] / full[1]
+    return (
+        left * scale_x,
+        top * scale_y,
+        # min(), bo resize() odrzuca prostokąt większy od obrazu choćby o błąd zaokrąglenia.
+        min(decoded[0], (left + kept[0]) * scale_x),
+        min(decoded[1], (top + kept[1]) * scale_y),
+    )
 
 
 @contextmanager

@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from PIL import Image, ImageCms, ImageFile
 
-from app.imaging import UnreadableImageError, fit_size, read_dimensions, render_jpeg
+from app.imaging import UnreadableImageError, crop_size, fit_size, read_dimensions, render_jpeg
 
 ORIENTATION_TAG = 0x0112
 GPS_IFD_TAG = 0x8825
@@ -90,6 +90,72 @@ def test_fit_size(
     size: tuple[int, int], width: int | None, height: int | None, expected: tuple[int, int]
 ) -> None:
     assert fit_size(size, width, height) == expected
+
+
+@pytest.mark.parametrize(
+    ("size", "width", "height", "crop", "kept", "result"),
+    [
+        ((6000, 4000), 1280, 800, 0, (6000, 4000), (1200, 800)),
+        ((6000, 4000), 1280, 800, 10, (6000, 3750), (1280, 800)),
+        ((4000, 3000), 1280, 800, 10, (4000, 2700), (1185, 800)),
+        ((4000, 2000), 1280, 800, 50, (3200, 2000), (1280, 800)),
+        ((4000, 2500), 1280, 800, 10, (4000, 2500), (1280, 800)),
+        # Bez obu wymiarów nie ma do czego dopasować.
+        ((6000, 4000), 1280, None, 10, (6000, 4000), (1280, 853)),
+        ((6000, 4000), None, 800, 10, (6000, 4000), (1200, 800)),
+        # Mieści się bez zmniejszania.
+        ((640, 480), 1280, 800, 50, (640, 480), (640, 480)),
+        # Wystarczy przyciąć do szerokości prostokąta, wysokość i tak nie urośnie.
+        ((1000, 500), 900, 800, 50, (900, 500), (900, 500)),
+    ],
+)
+def test_crop_size(
+    size: tuple[int, int],
+    width: int | None,
+    height: int | None,
+    crop: int,
+    kept: tuple[int, int],
+    result: tuple[int, int],
+) -> None:
+    actual = crop_size(size, width, height, crop)
+    assert actual == pytest.approx(kept)
+    assert fit_size(actual, width, height) == result
+
+
+@pytest.mark.parametrize("scale", [1, 8])
+@pytest.mark.parametrize("orientation", range(1, 9))
+def test_crop_is_centered(tmp_path: Path, orientation: int, scale: int) -> None:
+    """Pasy po 10% z lewej i prawej znikają, a środek zostaje na miejscu."""
+    width, height = 400 * scale, 240 * scale
+    visible = quadrants((width, height))
+    visible.paste((0, 0, 0), (0, 0, width // 10, height))
+    visible.paste((0, 0, 0), (width - width // 10, 0, width, height))
+    stored = visible.transpose(STORED_AS[orientation]) if orientation > 1 else visible
+    path = tmp_path / "a.jpg"
+    stored.save(path, quality=95, subsampling=0, exif=exif_with(orientation))
+
+    result = Image.open(io.BytesIO(render_jpeg(path, 320, 240, 95, 20)))
+    assert result.size == (320, 240)
+    assert_close(result.getpixel((3, 60)), RED, 25)
+    assert_close(result.getpixel((316, 60)), GREEN, 25)
+    assert_close(result.getpixel((150, 180)), BLUE, 25)
+    assert_close(result.getpixel((169, 180)), WHITE, 25)
+
+
+def test_crop_keeps_reduced_decoding(tmp_path: Path, decoded_sizes: list[tuple[int, int]]) -> None:
+    path = save_photo(tmp_path / "a.jpg", (6000, 4000))
+    assert Image.open(io.BytesIO(render_jpeg(path, 1280, 800, 85, 10))).size == (1280, 800)
+    assert decoded_sizes == [(3000, 2000)]
+
+
+def test_crop_of_odd_sizes(tmp_path: Path) -> None:
+    """Błędy zaokrągleń nie mogą dać prostokąta większego od obrazu."""
+    for size in ((1603, 1201), (997, 1511), (1001, 333)):
+        path = save_photo(tmp_path / "a.jpg", size)
+        for width, height in ((200, 131), (131, 200), (317, 317), (900, 800)):
+            for crop in (0, 7, 50):
+                result = Image.open(io.BytesIO(render_jpeg(path, width, height, 85, crop)))
+                assert result.width <= width and result.height <= height
 
 
 def test_large_jpeg_is_decoded_at_reduced_scale(

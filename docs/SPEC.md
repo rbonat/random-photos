@@ -20,6 +20,7 @@ Te same dla `/` i `/random.jpg`, oprócz `interval`, który dotyczy tylko strony
 | `h` | 16-4096 | Maksymalna wysokość w px |
 | `orientation` | `any`, `landscape`, `portrait` | Filtr zdjęć |
 | `q` | 1-95 | Jakość JPEG |
+| `crop` | 0-50 | Ile najwyżej procent szerokości albo wysokości wolno przyciąć, `0` wyłącza |
 | `interval` | 3-86400 | Co ile sekund strona zmienia zdjęcie |
 
 Wartość spoza zakresu daje 422.
@@ -29,6 +30,7 @@ Przykłady:
 ```
 /random.jpg?w=1280&h=800&orientation=landscape
 /?interval=60&w=1280&h=800&orientation=landscape
+/?crop=10
 ```
 
 ## Zmienne środowiskowe
@@ -41,6 +43,7 @@ Przykłady:
 | `DEFAULT_ORIENTATION` | `any` | Domyślne `orientation` |
 | `DEFAULT_QUALITY` | `85` | Domyślne `q` |
 | `DEFAULT_INTERVAL` | `30` | Domyślne `interval` |
+| `DEFAULT_CROP` | `0` | Domyślne `crop` |
 | `RESCAN_MINUTES` | `60` | Co ile minut odświeżać listę plików, `0` wyłącza |
 
 Pusta wartość znaczy to samo co brak zmiennej. Błędna wartość zatrzymuje start z czytelnym komunikatem.
@@ -49,9 +52,26 @@ Pierwszeństwo rozmiaru: URL, potem zmienna środowiskowa. Gdy brak obu, strona 
 
 ## Skalowanie
 
-- Zdjęcie mieści się w prostokącie `w` x `h`. Proporcje bez zmian, bez przycinania i bez pasów.
+- Zdjęcie mieści się w prostokącie `w` x `h`. Obraz nie jest zniekształcany i nie ma dodanych pasów.
 - Gdy podano tylko jeden wymiar, drugi nie jest ograniczony.
 - Mniejsze zdjęcia nie są powiększane.
+
+## Przycinanie
+
+- Domyślnie wyłączone (`crop=0`): widać całe zdjęcie.
+- Działa tylko wtedy, gdy znane są oba wymiary, `w` i `h`, a po przycięciu zdjęcie lepiej wypełni prostokąt. Strona bez podanego rozmiaru wysyła rozmiar okna, więc wystarczy samo `crop`.
+- Przycinany jest tylko jeden wymiar, po równo z obu stron. `crop` to łączna część tego wymiaru, np. `crop=10` zabiera najwyżej 5% z lewej i 5% z prawej.
+- Zdjęcie jest przycinane tylko tyle, ile trzeba do wypełnienia prostokąta. Gdy trzeba więcej niż `crop`, przycinane jest o `crop`, a reszta prostokąta zostaje pusta.
+- Zdjęcie, które mieści się w prostokącie bez zmniejszania, nie jest przycinane.
+- Wymiary dotyczą obrazu po obrocie z EXIF. Filtr `orientation` patrzy na zdjęcie przed przycięciem.
+
+Przykłady dla `w=1280&h=800`:
+
+| Zdjęcie | `crop` | Wynik |
+|---|---|---|
+| 6000x4000 | `0` | 1200x800 |
+| 6000x4000 | `10` | 1280x800, ubywa 6,25% wysokości |
+| 4000x3000 | `10` | 1185x800, ubywa 10% wysokości |
 
 ## Orientacja
 

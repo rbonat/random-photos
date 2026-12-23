@@ -33,9 +33,10 @@ Wszystkie są opcjonalne. Działają dla `/` i `/random.jpg`, a `interval` tylko
 | `h` | 16-4096 | brak | Maksymalna wysokość w px |
 | `orientation` | `any`, `landscape`, `portrait` | `any` | Wszystkie zdjęcia, tylko poziome albo tylko pionowe |
 | `q` | 1-95 | 85 | Jakość JPEG |
+| `crop` | 0-50 | 0 | Ile najwyżej procent szerokości albo wysokości wolno przyciąć, żeby zdjęcie lepiej wypełniło `w` x `h` |
 | `interval` | 3-86400 | 30 | Co ile sekund strona zmienia zdjęcie |
 
-Zdjęcie jest zmniejszane z zachowaniem proporcji, bez przycinania i powiększania. Bez `w` i `h` strona dopasowuje je do okna przeglądarki, a `/random.jpg` zwraca pierwotny rozmiar.
+Zdjęcie jest zmniejszane bez zniekształcania i nigdy nie jest powiększane. Przycinanie jest domyślnie wyłączone, a po włączeniu zabiera po równo z obu stron i tylko tyle, ile trzeba. Bez `w` i `h` strona dopasowuje je do okna przeglądarki, a `/random.jpg` zwraca pierwotny rozmiar.
 
 Wartości domyślne można zmienić zmiennymi środowiskowymi, opisanymi w [specyfikacji](docs/SPEC.md#zmienne-środowiskowe).
 
@@ -43,6 +44,7 @@ Wartości domyślne można zmienić zmiennymi środowiskowymi, opisanymi w [spec
 
 ```
 http://localhost:8000/?interval=60&orientation=landscape
+http://localhost:8000/?crop=10
 http://localhost:8000/random.jpg?w=1280&h=800
 http://localhost:8000/random.jpg?h=600&orientation=portrait&q=70
 ```

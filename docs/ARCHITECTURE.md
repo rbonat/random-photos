@@ -23,7 +23,7 @@ przeglądarka / ramka / skrypt
 |---|---|
 | `app/config.py` | Odczyt i walidacja zmiennych środowiskowych do niezmiennego obiektu `Settings` |
 | `app/library.py` | Skanowanie, indeks w pamięci, filtr orientacji, losowanie bez powtórek |
-| `app/imaging.py` | Odczyt wymiarów z nagłówka, skalowanie, zapis JPEG. Czyste funkcje, bez wiedzy o HTTP |
+| `app/imaging.py` | Odczyt wymiarów z nagłówka, przycinanie, skalowanie, zapis JPEG. Czyste funkcje, bez wiedzy o HTTP |
 | `app/main.py` | FastAPI: parametry, kody błędów, nagłówki, start i stop wątku skanującego |
 | `app/static/index.html` | Strona z pokazem |
 

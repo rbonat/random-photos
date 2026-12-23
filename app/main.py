@@ -15,9 +15,11 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse
 
 from app.config import (
+    MAX_CROP,
     MAX_INTERVAL,
     MAX_QUALITY,
     MAX_SIDE,
+    MIN_CROP,
     MIN_INTERVAL,
     MIN_QUALITY,
     MIN_SIDE,
@@ -37,6 +39,7 @@ MAX_PARALLEL_RENDERS = 2
 
 Side = Annotated[int | None, Query(ge=MIN_SIDE, le=MAX_SIDE)]
 Quality = Annotated[int, Query(ge=MIN_QUALITY, le=MAX_QUALITY)]
+Crop = Annotated[int, Query(ge=MIN_CROP, le=MAX_CROP)]
 Interval = Annotated[int, Query(ge=MIN_INTERVAL, le=MAX_INTERVAL)]
 
 
@@ -75,10 +78,11 @@ def create_app(settings: Settings) -> FastAPI:
         h: Side = settings.default_height,
         orientation: Orientation = settings.default_orientation,
         q: Quality = settings.default_quality,
+        crop: Crop = settings.default_crop,
         interval: Interval = settings.default_interval,
     ) -> HTMLResponse:
         size = {name: value for name, value in (("w", w), ("h", h)) if value is not None}
-        params = {**size, "orientation": orientation, "q": q}
+        params = {**size, "orientation": orientation, "q": q, "crop": crop}
         values = {
             # Adresy względne działają też za reverse proxy z prefiksem ścieżki.
             "photo_url": f"random.jpg?{urlencode(params)}",
@@ -97,6 +101,7 @@ def create_app(settings: Settings) -> FastAPI:
         h: Side = settings.default_height,
         orientation: Orientation = settings.default_orientation,
         q: Quality = settings.default_quality,
+        crop: Crop = settings.default_crop,
     ) -> Response:
         for _ in range(MAX_ATTEMPTS):
             photo = library.pick(orientation)
@@ -107,7 +112,7 @@ def create_app(settings: Settings) -> FastAPI:
                 raise HTTPException(404, "Brak pasujących zdjęć")
             try:
                 with render_slots:
-                    content = render_jpeg(photo.path, w, h, q)
+                    content = render_jpeg(photo.path, w, h, q, crop)
             except UnreadableImageError as error:
                 logger.warning("Usunięto z indeksu: %s", error)
                 library.remove(photo)

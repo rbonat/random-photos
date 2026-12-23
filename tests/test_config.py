@@ -12,6 +12,7 @@ DEFAULTS = Settings(
     default_orientation="any",
     default_quality=85,
     default_interval=30,
+    default_crop=0,
     rescan_minutes=60,
 )
 
@@ -22,6 +23,7 @@ ALL_NAMES = [
     "DEFAULT_ORIENTATION",
     "DEFAULT_QUALITY",
     "DEFAULT_INTERVAL",
+    "DEFAULT_CROP",
     "RESCAN_MINUTES",
 ]
 
@@ -43,6 +45,7 @@ def test_all_values() -> None:
         "DEFAULT_ORIENTATION": "landscape",
         "DEFAULT_QUALITY": "70",
         "DEFAULT_INTERVAL": "60",
+        "DEFAULT_CROP": "10",
         "RESCAN_MINUTES": "0",
     }
     assert load_settings(env) == Settings(
@@ -52,6 +55,7 @@ def test_all_values() -> None:
         default_orientation="landscape",
         default_quality=70,
         default_interval=60,
+        default_crop=10,
         rescan_minutes=0,
     )
 
@@ -68,6 +72,7 @@ def test_reads_process_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         ("DEFAULT_HEIGHT", 16, 4096),
         ("DEFAULT_QUALITY", 1, 95),
         ("DEFAULT_INTERVAL", 3, 86400),
+        ("DEFAULT_CROP", 0, 50),
     ],
 )
 def test_range_limits(name: str, low: int, high: int) -> None:
