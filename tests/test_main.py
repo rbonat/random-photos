@@ -392,6 +392,13 @@ def test_page_works_without_javascript(tmp_path: Path) -> None:
     assert "{{" not in response.text
 
 
+def test_page_opens_without_safari_bars_from_home_screen(tmp_path: Path) -> None:
+    with running(tmp_path) as client:
+        html = client.get("/").text
+    assert '<meta name="apple-mobile-web-app-capable" content="yes">' in html
+    assert '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' in html
+
+
 @pytest.mark.parametrize(
     "forbidden",
     [

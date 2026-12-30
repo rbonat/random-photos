@@ -103,6 +103,10 @@ http://localhost:8000/random.jpg?w=1280&h=800
 http://localhost:8000/random.jpg?h=600&orientation=portrait&q=70
 ```
 
+## iPad i iPhone bez pasków Safari
+
+Otwórz stronę w Safari z wybranymi parametrami, a potem wybierz „Udostępnij” i „Do ekranu początkowego”. Strona uruchomiona z tej ikony nie ma paska adresu ani kart. Systemowy pasek stanu z godziną i baterią pozostaje widoczny na tle strony.
+
 ## Kody błędów
 
 | Kod | Przyczyna |

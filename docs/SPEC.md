@@ -100,6 +100,7 @@ Przykłady dla `w=1280&h=800`:
 - Kliknięcia w trakcie ładowania są pomijane. Po 30 s bez odpowiedzi blokada znika.
 - Błąd sieci nie usuwa zdjęcia z ekranu. Kolejna próba następuje po `interval`.
 - Bez JavaScript działa wersja zapasowa: `meta refresh` w `noscript` i zdjęcie w linku do tej samej strony.
+- Na iPadzie i iPhonie strona dodana do ekranu początkowego otwiera się bez pasków Safari, a pasek stanu jest przezroczysty.
 
 ## Błędy i nagłówki
 
