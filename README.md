@@ -56,6 +56,19 @@ PHOTOS_DIR=/sciezka/do/zdjec uv run uvicorn app.main:app --port 8000
 
 Aby otworzyć stronę z innego urządzenia w sieci, dodaj `--host 0.0.0.0`.
 
+## Aktualizacja listy zdjęć
+
+Serwis skanuje katalog przy starcie, a potem co 60 minut. Odstęp w minutach ustawia zmienna `RESCAN_MINUTES`, a `0` zostawia tylko skan przy starcie. Aby odświeżyć listę od razu, zrestartuj kontener.
+
+| Zmiana w katalogu | Skutek |
+|---|---|
+| Nowe zdjęcie lub podkatalog | Pojawia się po najbliższym skanie |
+| Usunięte zdjęcie | Znika po najbliższym skanie, a wylosowane wcześniej jest od razu zastępowane innym |
+| Zmienione zdjęcie | Wymiary i orientacja są odczytywane ponownie, gdy zmieniła się data lub rozmiar pliku |
+| Dysk chwilowo niedostępny albo katalog nagle pusty | Zostaje poprzednia lista, a w logach pojawia się wpis |
+
+Lista jest tylko w pamięci i po restarcie powstaje od nowa. Serwis nigdy nie zmienia ani nie usuwa plików na dysku.
+
 ## Adresy
 
 | Adres | Co zwraca |
