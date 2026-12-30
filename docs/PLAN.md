@@ -36,4 +36,5 @@ Odbiór: kontener działa z `read_only: true`, bez roota, a zapis do `/photos` j
 - [ ] HEIC z iPhone'a (`pillow-heif`)
 - [ ] Parametr `dir` ograniczający losowanie do podkatalogu, odporny na `../`
 - [ ] Zapis indeksu na dysk, jeśli pierwszy skan dużej kolekcji trwa zbyt długo
-- [ ] GitHub Actions: testy i obraz dla amd64 i arm64
+- [x] GitHub Actions: testy i obraz dla amd64
+- [ ] GitHub Actions: obraz także dla arm64

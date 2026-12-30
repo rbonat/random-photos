@@ -55,6 +55,8 @@ Wpis: ścieżka, `mtime`, rozmiar pliku, szerokość i wysokość po obrocie z E
 ## Kontener
 
 - Baza `python:3.13-slim`, budowa dwuetapowa z uv, użytkownik bez uprawnień roota.
-- `/photos` montowany z `:ro`, główny system plików tylko do odczytu, `tmpfs` na `/tmp`.
+- `/photos` montowany z `:ro`. Kontener działa też z `--read-only --tmpfs /tmp`, ale compose tego nie wymaga.
 - `HEALTHCHECK` odpytuje `/health` modułem `urllib`, bez instalowania curl.
-- UID i GID ustawiane w compose przez `user:`, bo pliki na NAS często mają ograniczone prawa.
+- Domyślnie UID i GID 1000. Można je zmienić w compose przez `user:`, bo pliki na NAS często mają ograniczone prawa.
+- `compose.yaml` zawiera tylko to, co konieczne, żeby dało się go wkleić w Portainerze. Pozostałe ustawienia mają wartości domyślne.
+- GitHub Actions po każdym pushu do `main` uruchamia testy i publikuje obraz amd64 w `ghcr.io/rbonat/random-photos`.

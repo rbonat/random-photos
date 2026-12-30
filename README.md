@@ -6,29 +6,44 @@ Nie ma logowania. Używaj go w sieci domowej lub przez VPN, nie wystawiaj do int
 
 ## Uruchomienie
 
-Potrzebny jest Docker z Compose. W katalogu projektu utwórz plik `.env` ze ścieżką do zdjęć:
+Wystarczy ten plik compose, na przykład wklejony w Portainerze jako nowy stack. Zmień tylko ścieżkę do zdjęć:
 
-```bash
-PHOTOS_PATH=/sciezka/do/zdjec
+```yaml
+services:
+  random-photos:
+    image: ghcr.io/rbonat/random-photos:latest
+    container_name: random-photos
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - /sciezka/do/zdjec:/photos:ro
 ```
 
-Potem zbuduj i uruchom kontener:
+Bez Portainera zapisz go jako `compose.yaml` i uruchom `docker compose up -d`.
 
-```bash
-docker compose up -d --build
+Strona działa pod adresem <http://localhost:8000/>, a z innych urządzeń w sieci pod adresem IP serwera. Kontener widzi zdjęcia tylko do odczytu. Aby użyć innego portu, zmień pierwszą liczbę w `ports`, np. `"3000:8000"`.
+
+### Ustawienia opcjonalne
+
+Dopisz je do usługi tylko wtedy, gdy są potrzebne:
+
+```yaml
+    user: "1000:100"
+    environment:
+      DEFAULT_INTERVAL: 60
+      DEFAULT_CROP: 10
 ```
 
-Strona działa pod adresem <http://localhost:8000/>, a z innych urządzeń w sieci pod adresem IP serwera. Kontener widzi zdjęcia tylko do odczytu.
+- `user`: użytkownik i grupa, z których prawami kontener czyta zdjęcia, domyślnie `1000:1000`. Przydaje się, gdy `/health` pokazuje 0 zdjęć albo mniej, niż powinno. Numery właściciela plików pokazuje `ls -ln`, a przyczynę podają logi kontenera.
+- `environment`: wartości domyślne parametrów i odświeżanie listy plików, opisane w [specyfikacji](docs/SPEC.md#zmienne-środowiskowe).
 
-W `.env` można też ustawić:
+### Budowa obrazu z kodu
 
-| Zmienna | Domyślnie | Znaczenie |
-|---|---|---|
-| `PORT` | `8000` | Port na serwerze |
-| `PUID`, `PGID` | `1000` | Użytkownik i grupa, z których prawami kontener czyta zdjęcia. Numery właściciela plików pokazuje `ls -ln` |
-| `DEFAULT_*`, `RESCAN_MINUTES` | | Wartości domyślne parametrów i odświeżanie listy plików, opisane w [specyfikacji](docs/SPEC.md#zmienne-środowiskowe) |
-
-Po zmianie `.env` uruchom ponownie `docker compose up -d`. Gdy `/health` pokazuje 0 zdjęć, przyczynę podają logi: `docker compose logs`. Zwykle chodzi o prawa do plików, czyli `PUID` i `PGID`.
+```bash
+docker build -t random-photos .
+docker run -d -p 8000:8000 -v /sciezka/do/zdjec:/photos:ro random-photos
+```
 
 ### Bez Dockera
 

@@ -22,7 +22,7 @@ uv sync                                         # instalacja zależności
 PHOTOS_DIR=./photos uv run uvicorn app.main:app --reload --port 8000
 uv run pytest                                   # testy
 uv run ruff check . && uv run ruff format .     # lint i format
-docker compose up -d --build                    # od etapu 4
+docker build -t random-photos .                 # obraz lokalny
 ```
 
 ## Zasady, które łatwo złamać
