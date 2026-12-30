@@ -1,0 +1,6 @@
+# Tylko to, czego potrzebuje budowa. Dzięki temu .env i zdjęcia nigdy nie trafią do obrazu.
+*
+!pyproject.toml
+!uv.lock
+!app
+**/__pycache__

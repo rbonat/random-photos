@@ -26,8 +26,8 @@ Odbiór: w przeglądarce zdjęcie zmienia się po czasie i po kliknięciu, a po 
 
 ## Etap 4: kontener
 
-- [ ] `Dockerfile`, `.dockerignore`, `compose.yaml`, `README.md` z instrukcją uruchomienia
-- [ ] `/sprawdz` przechodzi w całości
+- [x] `Dockerfile`, `.dockerignore`, `compose.yaml`, `README.md` z instrukcją uruchomienia
+- [x] `/sprawdz` przechodzi w całości
 
 Odbiór: kontener działa z `read_only: true`, bez roota, a zapis do `/photos` jest niemożliwy.
 

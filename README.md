@@ -6,6 +6,32 @@ Nie ma logowania. Używaj go w sieci domowej lub przez VPN, nie wystawiaj do int
 
 ## Uruchomienie
 
+Potrzebny jest Docker z Compose. W katalogu projektu utwórz plik `.env` ze ścieżką do zdjęć:
+
+```bash
+PHOTOS_PATH=/sciezka/do/zdjec
+```
+
+Potem zbuduj i uruchom kontener:
+
+```bash
+docker compose up -d --build
+```
+
+Strona działa pod adresem <http://localhost:8000/>, a z innych urządzeń w sieci pod adresem IP serwera. Kontener widzi zdjęcia tylko do odczytu.
+
+W `.env` można też ustawić:
+
+| Zmienna | Domyślnie | Znaczenie |
+|---|---|---|
+| `PORT` | `8000` | Port na serwerze |
+| `PUID`, `PGID` | `1000` | Użytkownik i grupa, z których prawami kontener czyta zdjęcia. Numery właściciela plików pokazuje `ls -ln` |
+| `DEFAULT_*`, `RESCAN_MINUTES` | | Wartości domyślne parametrów i odświeżanie listy plików, opisane w [specyfikacji](docs/SPEC.md#zmienne-środowiskowe) |
+
+Po zmianie `.env` uruchom ponownie `docker compose up -d`. Gdy `/health` pokazuje 0 zdjęć, przyczynę podają logi: `docker compose logs`. Zwykle chodzi o prawa do plików, czyli `PUID` i `PGID`.
+
+### Bez Dockera
+
 Potrzebny jest [uv](https://docs.astral.sh/uv/).
 
 ```bash
@@ -13,7 +39,7 @@ uv sync
 PHOTOS_DIR=/sciezka/do/zdjec uv run uvicorn app.main:app --port 8000
 ```
 
-Strona działa pod adresem <http://localhost:8000/>. Aby otworzyć ją z innego urządzenia w sieci, dodaj `--host 0.0.0.0`.
+Aby otworzyć stronę z innego urządzenia w sieci, dodaj `--host 0.0.0.0`.
 
 ## Adresy
 

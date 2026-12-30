@@ -1,0 +1,32 @@
+services:
+  zdjecia:
+    build: .
+    image: losowe-zdjecia
+    restart: unless-stopped
+    # Właściciel plików ze zdjęciami. Na NAS często inny niż 1000.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${PHOTOS_PATH:?ustaw w pliku .env katalog ze zdjęciami}
+        target: /photos
+        read_only: true
+        bind:
+          # Literówka w ścieżce ma dać błąd, a nie nowy pusty katalog.
+          create_host_path: false
+    environment:
+      DEFAULT_WIDTH: ${DEFAULT_WIDTH:-}
+      DEFAULT_HEIGHT: ${DEFAULT_HEIGHT:-}
+      DEFAULT_ORIENTATION: ${DEFAULT_ORIENTATION:-}
+      DEFAULT_QUALITY: ${DEFAULT_QUALITY:-}
+      DEFAULT_INTERVAL: ${DEFAULT_INTERVAL:-}
+      DEFAULT_CROP: ${DEFAULT_CROP:-}
+      RESCAN_MINUTES: ${RESCAN_MINUTES:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
